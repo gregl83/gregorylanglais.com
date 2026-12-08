@@ -1,20 +1,20 @@
 function handler(event) {
-    const request = event.request;
+    var request = event.request;
     if (request.uri !== '/' && request.uri !== '/index.html') return request;
 
-    const focus = request.querystring.focus;
+    var focus = request.querystring.focus;
     if (!focus) return request;
 
-    let slug;
+    var slug;
     try {
         slug = decodeURIComponent(focus.value);
-    } catch {
+    } catch (error) {
         return request;
     }
 
-    const slugs = ['github', 'agentvigilo', 'crunchbase', 'flickr', 'x', 'bixod'];
-    if (slugs.includes(slug)) {
-        request.uri = `/focus-previews/${slug}.html`;
+    var slugs = ['github', 'agentvigilo', 'crunchbase', 'flickr', 'x', 'bixod'];
+    if (slugs.indexOf(slug) !== -1) {
+        request.uri = '/focus-previews/' + slug + '.html';
     }
 
     return request;

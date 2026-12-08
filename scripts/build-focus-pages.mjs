@@ -39,7 +39,7 @@ for (const entry of await readdir(referrals, { withFileTypes: true })) {
             return `<meta property="og:url" content="${url.href}">`;
         }
         return tags.get(name) ?? tag;
-    });
+    }).replace('</head>', '<meta name="robots" content="noindex, follow"></head>');
 
     await writeFile(join(output, `${slug}.html`), page);
 }
