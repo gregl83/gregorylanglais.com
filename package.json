@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "start": "hugo server -D",
-    "build": "hugo --minify"
+    "build": "hugo --minify",
+    "social-cards": "node scripts/render-social-cards.mjs"
   },
   "dependencies": {
     "bootstrap": "^5.2.3",

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{{ .Site.Title }} social card</title>
+    <style>
+        @font-face {
+            font-family: "Chakra Petch";
+            src: url("fonts/chakra-petch-semibold.woff2") format("woff2");
+            font-weight: 600;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            width: 1200px;
+            height: 630px;
+            margin: 0;
+            background: #000;
+            color: #f3f3f3;
+            font: 600 38px/1.2 "Chakra Petch", sans-serif;
+            text-align: center;
+        }
+
+        canvas {
+            position: absolute;
+            inset: 0;
+        }
+
+        main {
+            position: relative;
+            display: grid;
+            align-content: center;
+            height: 100%;
+        }
+
+        h1 {
+            margin: 0 0 14px;
+            font-size: 94px;
+            letter-spacing: .035em;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: #ccc;
+            font-size: 42px;
+            letter-spacing: .025em;
+        }
+
+        .subtitle span { display: block; }
+
+        .icons {
+            display: flex;
+            justify-content: center;
+            gap: 26px;
+            margin: 49px 0 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .icons li {
+            display: grid;
+            place-items: center;
+            width: 116px;
+            height: 116px;
+            color: #c7c7c7;
+        }
+
+        .icons a {
+            display: block;
+            width: 76px;
+            height: 76px;
+            color: inherit;
+        }
+
+        .icons svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            fill: currentColor;
+        }
+
+        .has-focus .icons li { color: #818181; }
+
+        .has-focus .icons .selected {
+            color: #fff;
+            background: radial-gradient(ellipse, #292929, #111 70%);
+            border: 2px solid #e5e5e5;
+            border-radius: 12px;
+            box-shadow: 0 0 26px #ffffff26;
+        }
+
+        #focus-title { margin: 14px 0 0; }
+    </style>
+</head>
+<body>
+    <canvas width="1200" height="630" aria-hidden="true"></canvas>
+    <main>
+        <header>
+            <h1>{{ .Site.Title }}</h1>
+            <p class="subtitle">{{ range split .Site.Params.subtitle "\n" }}<span>{{ . }}</span>{{ end }}</p>
+        </header>
+        {{ $referrals := where site.RegularPages "Type" "in" site.Params.mainSections }}
+        <ul class="icons">
+            {{ range $referrals.ByWeight }}
+            {{ $icon := partial "icon.html" . }}
+            {{ if trim $icon " \t\r\n" }}
+            <li data-focus="{{ partial "focus-slug.html" . }}" data-title="{{ .Params.icontitle | default .Title }}">
+                {{ $icon }}
+            </li>
+            {{ end }}
+            {{ end }}
+        </ul>
+        <p id="focus-title" hidden></p>
+    </main>
+    <script>
+        const focus = new URLSearchParams(location.search).get('focus');
+        const selected = Array.from(document.querySelectorAll('[data-focus]'))
+            .find(icon => icon.dataset.focus === focus);
+        if (selected) {
+            document.body.classList.add('has-focus');
+            selected.classList.add('selected');
+            const title = document.getElementById('focus-title');
+            title.textContent = selected.dataset.title;
+            title.hidden = false;
+        }
+
+        // The fixed seed keeps the same quiet starscape in every export.
+        const sky = document.querySelector('canvas');
+        const context = sky.getContext('2d');
+        let seed = 42;
+        function random() {
+            seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+            return seed / 2 ** 32;
+        }
+        for (let index = 0; index < 360; index++) {
+            const x = random() * sky.width;
+            const y = random() * sky.height;
+            const radius = .35 + random() ** 3 * 1.25;
+            context.fillStyle = `rgba(255,255,255,${.08 + random() ** 2 * .35})`;
+            context.beginPath();
+            context.arc(x, y, radius, 0, 2 * Math.PI);
+            context.fill();
+        }
+    </script>
+</body>
+</html>

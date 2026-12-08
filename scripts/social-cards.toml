@@ -1,0 +1,7 @@
+[outputFormats.SocialCards]
+mediaType = 'text/html'
+baseName = 'social-cards'
+notAlternative = true
+
+[outputs]
+home = ['HTML', 'SocialCards']

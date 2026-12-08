@@ -25,7 +25,7 @@
                     </div>
                     <ul class="list-unstyled social orbital-icons m-0">
                     {{ range $referrals.ByWeight }}
-                    <li id="icon-{{ .Params.focusslug | default .File.ContentBaseName }}" data-icon-title="{{ .Params.icontitle | default .Title }}" data-icon-description="{{ .Params.icondescription | default .Description }}">
+                    <li id="icon-{{ partial "focus-slug.html" . }}" data-icon-title="{{ .Params.icontitle | default .Title }}" data-icon-description="{{ .Params.icondescription | default .Description }}">
                         {{- partial "icon.html" . -}}
                     </li>
                     {{ end }}
