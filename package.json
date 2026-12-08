@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "start": "hugo server -D",
-    "build": "hugo --minify",
+    "build": "hugo --minify && node scripts/build-focus-pages.mjs",
     "social-cards": "node scripts/render-social-cards.mjs"
   },
   "dependencies": {
