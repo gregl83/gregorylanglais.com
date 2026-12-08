@@ -581,7 +581,10 @@ import * as THREE from 'three';
     const screenAxis = new THREE.Vector3(0, 0, 1);
     const radians = THREE.MathUtils.degToRad;
     const clamp = THREE.MathUtils.clamp;
+    const tiltTravel = 10;
+    const tiltDeadZone = radians(0.45);
     let orientationOrigin = null;
+    let orientationAngle;
     let touchActive = false;
     let gesture = null;
     const orientationBase = { yaw: 0, pitch: 0, roll: 0, shiftX: 0, shiftY: 0 };
@@ -599,8 +602,13 @@ import * as THREE from 'three';
     // Retain the last viewpoint outside the window. Re-entry supplies a fresh
     // target through the same damping, without an artificial return to center.
 
+    function tiltResponse(angle, range) {
+        const movement = Math.max(0, Math.abs(angle) - tiltDeadZone);
+        return Math.sign(angle) * Math.tanh(movement / range);
+    }
+
     function handleOrientation(e) {
-        if (!Number.isFinite(e.gamma) || !Number.isFinite(e.beta) || prefersReducedMotion || touchActive) return;
+        if (!Number.isFinite(e.gamma) || !Number.isFinite(e.beta) || touchActive || document.hidden) return;
         stopPermissionRequest();
         const angle = window.screen.orientation?.angle ?? window.orientation ?? 0;
         // This is a tilt-controlled window, not a compass. Exclude magnetic
@@ -610,21 +618,25 @@ import * as THREE from 'three';
         deviceRotation.multiply(deviceToCamera);
         screenRotation.setFromAxisAngle(screenAxis, -radians(angle));
         deviceRotation.multiply(screenRotation);
-        if (!orientationOrigin) orientationOrigin = deviceRotation.clone().invert();
+        // A sensor sample can report the new screen angle before the change event.
+        if (orientationOrigin && orientationAngle !== angle) resetOrientation();
+        if (!orientationOrigin) {
+            orientationOrigin = deviceRotation.clone().invert();
+            orientationAngle = angle;
+        }
         relativeRotation.copy(orientationOrigin).multiply(deviceRotation);
         rigEuler.setFromQuaternion(relativeRotation, 'YXZ');
         rig.mode = 'tilt';
         // Smooth saturation avoids a sudden stop at an angular threshold.
         // Translation reveals near/far separation; tiny rotation keeps the
         // distant sky anchored. One response curve drives both coherently.
-        const x = Math.tanh(rigEuler.y / radians(12));
-        const y = Math.tanh(rigEuler.x / radians(12));
-        rig.shiftX = orientationBase.shiftX - x * 6 * camera.aspect;
-        rig.shiftY = orientationBase.shiftY + y * 6;
-        rig.yaw = orientationBase.yaw + x * 0.0015 * camera.aspect;
-        rig.pitch = orientationBase.pitch + y * 0.0015;
-        rig.roll = orientationBase.roll + Math.tanh(rigEuler.z / radians(18)) * 0.001;
-
+        const x = tiltResponse(rigEuler.y, radians(12));
+        const y = tiltResponse(rigEuler.x, radians(12));
+        rig.shiftX = orientationBase.shiftX - x * tiltTravel * camera.aspect;
+        rig.shiftY = orientationBase.shiftY + y * tiltTravel;
+        rig.yaw = orientationBase.yaw + x * 0.0025 * camera.aspect;
+        rig.pitch = orientationBase.pitch + y * 0.0025;
+        rig.roll = orientationBase.roll + tiltResponse(rigEuler.z, radians(18)) * 0.001;
     }
 
     function resetOrientation() {
@@ -787,9 +799,18 @@ import * as THREE from 'three';
             camera.position.set(0, 0, 0);
             camera.quaternion.identity();
         } else {
-            // Tilt gets one matched, low-latency filter for rotation and shift.
-            const rotationRate = touchActive ? 32 : rig.mode === 'tilt' ? 24 : 18;
-            const positionRate = rig.mode === 'tilt' ? 24 : 16;
+            let rotationRate = touchActive ? 32 : 18;
+            let positionRate = 16;
+            if (rig.mode === 'tilt') {
+                // Filter small sensor changes more heavily and catch up quickly
+                // on deliberate tilts. Both rates use elapsed time, not frame count.
+                const tiltDistance = Math.hypot(
+                    (shiftX - camera.position.x) / (tiltTravel * camera.aspect),
+                    (shiftY - camera.position.y) / tiltTravel
+                );
+                const tiltRate = 8 + 24 * THREE.MathUtils.smoothstep(tiltDistance, 0.035, 0.2);
+                rotationRate = positionRate = tiltRate;
+            }
             camera.quaternion.slerp(targetRotation, 1 - Math.exp(-delta * rotationRate));
             camera.position.x += (shiftX - camera.position.x) * (1 - Math.exp(-delta * positionRate));
             camera.position.y += (shiftY - camera.position.y) * (1 - Math.exp(-delta * positionRate));
