@@ -137,8 +137,8 @@
         for (let index = 0; index < 360; index++) {
             const x = random() * sky.width;
             const y = random() * sky.height;
-            const radius = .35 + random() ** 3 * 1.25;
-            context.fillStyle = `rgba(255,255,255,${.08 + random() ** 2 * .35})`;
+            const radius = .9 + random() ** 3 * 2.1;
+            context.fillStyle = `rgba(255,255,255,${.14 + random() ** 2 * .4})`;
             context.beginPath();
             context.arc(x, y, radius, 0, 2 * Math.PI);
             context.fill();

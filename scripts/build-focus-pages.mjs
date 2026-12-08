@@ -21,7 +21,7 @@ for (const entry of await readdir(referrals, { withFileTypes: true })) {
 
     for (const [tag, quotedName, unquotedName, quotedValue, unquotedValue] of referral.matchAll(metaTag)) {
         const name = quotedName ?? unquotedName;
-        if (!/^(?:og|twitter):image(?::|$)/.test(name)) continue;
+        if (!/^(?:og|twitter):(?:image(?::[a-z]+)?|title|description)$/.test(name)) continue;
         tags.set(name, tag);
         if (name === 'og:image') {
             const value = quotedValue ?? unquotedValue;

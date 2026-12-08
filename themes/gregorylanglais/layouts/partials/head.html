@@ -2,6 +2,8 @@
 {{ if .IsHome }}{{ $title = .Site.Params.seoTitle }}{{ end }}
 {{ if eq .Kind "404" }}{{ $title = printf "Page not found | %s" .Site.Title }}{{ end }}
 {{ $description := .Description | default (.Summary | plainify) | default .Site.Params.description | plainify | htmlUnescape }}
+{{ $socialTitle := $title }}
+{{ $socialDescription := $description }}
 {{ $type := "website" }}
 {{ if .IsHome }}{{ $type = "profile" }}{{ end }}
 {{ $noindex := or (eq .Kind "404") (in (slice "taxonomy" "term") .Kind) }}
@@ -10,9 +12,13 @@
 {{ if and .IsPage (in .Site.Params.mainSections .Type) }}
     {{ $slug := partial "focus-slug.html" . }}
     {{ $name := .Params.icontitle | default .Title }}
+    {{ $referralTitle := printf "%s | %s" $name .Site.Title }}
+    {{ $referralDescription := .Params.icondescription | default $description | plainify | htmlUnescape }}
     {{ with resources.Get (printf "images/social-preview/%s.png" $slug) }}
         {{ $preview = . }}
         {{ $previewAlt = printf "%s %s highlighted." $previewAlt $name }}
+        {{ $socialTitle = $referralTitle }}
+        {{ $socialDescription = $referralDescription }}
     {{ end }}
 {{ end }}
 <head>
@@ -30,15 +36,15 @@
     <meta property="og:url" content="{{ .Permalink }}">
     {{ end }}
     <meta property="og:site_name" content="{{ .Site.Title }}">
-    <meta property="og:title" content="{{ $title }}">
+    <meta property="og:title" content="{{ $socialTitle }}">
     <meta property="og:type" content="{{ $type }}">
-    <meta property="og:description" content="{{ $description }}">
+    <meta property="og:description" content="{{ $socialDescription }}">
     {{ if .IsHome }}
     <meta property="profile:first_name" content="Gregory">
     <meta property="profile:last_name" content="Langlais">
     {{ end }}
-    <meta name="twitter:title" content="{{ $title }}">
-    <meta name="twitter:description" content="{{ $description }}">
+    <meta name="twitter:title" content="{{ $socialTitle }}">
+    <meta name="twitter:description" content="{{ $socialDescription }}">
     {{ with $preview }}
     {{ $imageURL := (. | fingerprint).Permalink }}
     <meta name="twitter:card" content="summary_large_image">
