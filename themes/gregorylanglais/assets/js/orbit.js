@@ -2,7 +2,13 @@
 const orbit = document.querySelector('.orbit');
 if (orbit) {
     const links = [...orbit.querySelectorAll('.orbital-icons a')];
-    const trails = [...orbit.querySelectorAll('.orbit-trail')];
+    const trails = [...orbit.querySelectorAll('.orbit-connectors .orbit-trail')];
+    const callout = orbit.querySelector('.orbit-callout');
+    const focusLine = callout.querySelector('.orbit-focus-line');
+    const caption = callout.querySelector('.orbit-caption');
+    const captionTitle = caption.querySelector('h2');
+    const captionDescription = caption.querySelector('p');
+    let selected = null;
     let hovered = null;
     let focused = null;
     let pressed = null;
@@ -19,6 +25,7 @@ if (orbit) {
             const rect = link.getBoundingClientRect();
             return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2, size: Math.max(rect.width, rect.height) };
         });
+        const captionBounds = selected === null ? null : caption.getBoundingClientRect();
         const origin = source === null ? null : centers[source];
         if (origin) {
             orbit.dataset.lit = String(source + 1);
@@ -54,8 +61,46 @@ if (orbit) {
             trail.style.setProperty('--connector-length', `${Math.max(0, distance - clearance)}px`);
             trail.style.setProperty('--trail-light', (Math.max(light[index], light[(index + 1) % links.length]) * 0.35).toFixed(4));
         });
+        if (captionBounds) positionFocusLine(bounds, captionBounds, centers[selected]);
     }
 
+    function positionFocusLine(bounds, captionBounds, target) {
+        const x = captionBounds.x + captionBounds.width / 2;
+        const y = captionBounds.y + captionBounds.height / 2;
+        const dx = target.x - x;
+        const dy = target.y - y;
+        const distance = Math.hypot(dx, dy);
+        const ux = dx / distance;
+        const uy = dy / distance;
+        // Intersect the ray with the caption and icon boxes to keep both clear.
+        const start = Math.min(captionBounds.width / 2 / Math.abs(ux), captionBounds.height / 2 / Math.abs(uy)) + 5;
+        const end = distance - target.size / 2 / Math.max(Math.abs(ux), Math.abs(uy)) - 5;
+        const length = end - start;
+        focusLine.hidden = length < 6;
+        focusLine.style.setProperty('--focus-line-x', `${x - bounds.x + ux * start}px`);
+        focusLine.style.setProperty('--focus-line-y', `${y - bounds.y + uy * start}px`);
+        focusLine.style.setProperty('--focus-line-length', `${Math.max(0, length)}px`);
+        focusLine.style.setProperty('--focus-line-angle', `${Math.atan2(dy, dx)}rad`);
+    }
+
+    function selectIcon() {
+        const slug = new URLSearchParams(window.location.search).get('focus');
+        const index = slug ? links.findIndex(link => link.parentElement.id === `icon-${slug}`) : -1;
+        links[selected]?.removeAttribute('aria-describedby');
+        selected = index >= 0 ? index : null;
+        callout.hidden = selected === null;
+        if (selected !== null) {
+            const link = links[selected];
+            const { iconTitle, iconDescription } = link.parentElement.dataset;
+            captionTitle.textContent = iconTitle;
+            captionDescription.textContent = iconDescription;
+            link.setAttribute('aria-describedby', captionDescription.id);
+        }
+        illuminate();
+    }
+
+    selectIcon();
+    window.addEventListener('popstate', selectIcon);
     orbit.addEventListener('pointerover', event => {
         if (event.pointerType !== 'mouse') return;
         hovered = indexOf(event.target);
@@ -88,6 +133,7 @@ if (orbit) {
     window.addEventListener('resize', illuminate, { passive: true });
     const layoutObserver = new ResizeObserver(illuminate);
     layoutObserver.observe(orbit);
+    layoutObserver.observe(caption);
     window.addEventListener('pagehide', (event) => {
         clear();
         if (!event.persisted) layoutObserver.disconnect();

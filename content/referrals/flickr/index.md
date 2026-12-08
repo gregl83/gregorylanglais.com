@@ -1,5 +1,6 @@
 ---
 title: "Flickr"
+iconDescription: "Photography by Gregory Langlais, shared as gregl83."
 profileURL: "https://flickr.com/photos/gregl83"
 description: "Photography by Gregory Langlais on Flickr (gregl83)."
 weight: 4

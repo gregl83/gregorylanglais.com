@@ -1,5 +1,7 @@
 ---
 title: "Github"
+iconTitle: "GitHub"
+iconDescription: "Code and open-source projects by gregl83."
 profileURL: "https://github.com/gregl83"
 description: "Gregory Langlais on GitHub (gregl83). Code, repositories, and open-source projects."
 weight: 1

@@ -58,7 +58,8 @@
     </script>
     <link rel="preload" href="{{ "fonts/chakra-petch-regular.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
     {{ $options := (dict "targetPath" "css/styles.css" "outputStyle" "compressed" "includePaths" (slice "node_modules")) }}
-    {{ $style := resources.Get "sass/main.scss" | toCSS  $options | minify }}
+    {{ $sass := slice (resources.Get "sass/main.scss") (resources.Get "sass/styles.scss") | resources.Concat "sass/site.scss" }}
+    {{ $style := $sass | toCSS $options | minify | fingerprint }}
     <link rel="stylesheet" href="{{ $style.RelPermalink }}" media="screen">
     <link rel="manifest" href="/site.webmanifest?v=framed-head">
     {{ range .AlternativeOutputFormats -}}

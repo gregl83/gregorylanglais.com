@@ -14,9 +14,18 @@
                         <div class="orbit-trail station-link station-link-5"></div>
                         <div class="orbit-trail station-link station-link-6"></div>
                     </div>
+                    <div class="orbit-callout" hidden>
+                        <div class="orbit-focus-line" aria-hidden="true">
+                            <span class="station-link orbit-trail"></span>
+                        </div>
+                        <div class="orbit-caption">
+                            <h2></h2>
+                            <p id="orbit-caption-description"></p>
+                        </div>
+                    </div>
                     <ul class="list-unstyled social orbital-icons m-0">
                     {{ range $referrals.ByWeight }}
-                    <li>
+                    <li id="icon-{{ .Params.focusslug | default .File.ContentBaseName }}" data-icon-title="{{ .Params.icontitle | default .Title }}" data-icon-description="{{ .Params.icondescription | default .Description }}">
                         {{- partial "icon.html" . -}}
                     </li>
                     {{ end }}

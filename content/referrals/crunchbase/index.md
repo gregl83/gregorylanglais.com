@@ -1,5 +1,7 @@
 ---
 title: "crunchbase"
+iconTitle: "Crunchbase"
+iconDescription: "Organizations Gregory Langlais has founded."
 profileURL: "https://crunchbase.com/people/gregory-langlais"
 description: "Gregory Langlais’s professional profile on Crunchbase."
 weight: 3
